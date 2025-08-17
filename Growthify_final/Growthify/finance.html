@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Finance Dashboard</title>
+    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.2/papaparse.min.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="navbar">
+        <h1>Finance Dashboard</h1>
+        <a href="dashboard.html" class="back-button">← Back to Main Dashboard</a>
+        </div>
+
+    <div class="content">
+        <div class="upload-container">
+            <h2>Upload Finance Data</h2>
+            <input type="file" id="financeFile" accept=".csv">
+            <button onclick="handleFinanceUpload()">Upload Finance Data</button>
+        </div>
+
+        <div class="graphs-container">
+            <div id="bar-chart"></div>
+            <div id="pie-chart"></div>
+        </div>
+
+        <!-- Updated AI Analysis Container -->
+        <div class="ai-analysis-container">
+            <div id="ai-explanation" class="ai-box">
+                <p>Click the button below to get insights about the graphs.</p>
+                <button onclick="generateAIExplanation()" class="analyze-btn">
+                    Generate Tips
+                </button>
+            </div>
+            <div id="loading" style="display: none;">
+                <div class="loading-spinner">🔄</div>
+                Analyzing graphs...
+            </div>
+            <div id="ai-analysis" class="analysis-result"></div>
+        </div>
+    </div>
+    
+    <!-- Combine these two style blocks into one -->
+    <style>
+        .ai-analysis-container {
+            margin-top: 30px;
+            padding: 20px;
+            background: #2c2c2c;
+            border-radius: 8px;
+            color: white;
+        }
+        .ai-box {
+            margin-bottom: 20px;
+            text-align: center;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 6px;
+        }
+        .analyze-btn {
+            background: #4a69bb;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 16px;
+        }
+        .analyze-btn:hover {
+            background: #3a57a0;
+            transform: translateY(-2px);
+        }
+        .analysis-result {
+            margin-top: 20px;
+            white-space: pre-line;
+            padding: 15px;
+            border-radius: 4px;
+            background: rgba(255, 255, 255, 0.1);
+        }
+        .loading-spinner {
+            animation: spin 1s linear infinite;
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+    </style>
+
+    <style>
+        .graphs-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+            margin: 30px 0;
+        }
+
+        #bar-chart, #pie-chart {
+            min-height: 400px;
+            width: 100%;
+            background: #1a1a1a;
+            border-radius: 8px;
+            padding: 20px;
+        }
+    </style>
+
+    <!-- Scripts -->
+    <!-- Remove this line -->
+    <script src="ai_explanation.js"></script>
+
+    <script>
+        let data = [];
+        
+        function generateFinanceGraphs(data) {
+            const trace1 = {
+                x: data.map(row => row.Month),
+                y: data.map(row => row.Revenue),
+                name: 'Revenue',
+                type: 'bar',
+                marker: { color: '#4DD0E1' }
+            };
+        
+            const trace2 = {
+                x: data.map(row => row.Month),
+                y: data.map(row => row["Total Expenses"]),
+                name: 'Expenses',
+                type: 'bar',
+                marker: { color: '#FF8A65' }
+            };
+        
+            const barLayout = {
+                title: { text: 'Monthly Revenue vs Expenses', font: { color: '#ffffff' } },
+                barmode: 'group',
+                paper_bgcolor: '#1a1a1a',
+                plot_bgcolor: '#1a1a1a',
+                font: { color: '#ffffff' },
+                xaxis: {
+                    title: 'Month',
+                    gridcolor: '#444444',
+                    tickfont: { color: '#ffffff' }
+                },
+                yaxis: {
+                    title: 'Amount ($)',
+                    gridcolor: '#444444',
+                    tickfont: { color: '#ffffff' }
+                },
+                legend: {
+                    font: { color: '#ffffff' },
+                    bgcolor: 'rgba(0,0,0,0)'
+                },
+                margin: { t: 50, b: 50, l: 50, r: 50 }
+            };
+        
+            const profits = data.map(row => row.Revenue - row["Total Expenses"]);
+            const pieTrace = {
+                values: profits,
+                labels: data.map(row => row.Month),
+                type: 'pie',
+                hole: 0.4,
+                textinfo: 'label+percent',
+                marker: {
+                    colors: ['#4DD0E1', '#FFD54F', '#FF8A65', '#81C784', '#9575CD', '#F06292']
+                }
+            };
+        
+            const pieLayout = {
+                title: { text: 'Monthly Profit Distribution', font: { color: '#ffffff' } },
+                paper_bgcolor: '#1a1a1a',
+                plot_bgcolor: '#1a1a1a',
+                font: { color: '#ffffff' },
+                legend: {
+                    font: { color: '#ffffff' },
+                    bgcolor: 'rgba(0,0,0,0)'
+                },
+                margin: { t: 50, b: 50, l: 50, r: 50 }
+            };
+        
+            const config = {
+                responsive: true,
+                displayModeBar: true,
+                displaylogo: false
+            };
+        
+            document.getElementById('bar-chart').innerHTML = '';
+            document.getElementById('pie-chart').innerHTML = '';
+            
+            Plotly.newPlot('bar-chart', [trace1, trace2], barLayout, config);
+            Plotly.newPlot('pie-chart', [pieTrace], pieLayout, config);
+            
+            const graphTheory = `
+                <div class="graph-theory">
+                    <!-- Add Key Insights Section First -->
+                    <div class="theory-card">
+                        <h3>💡 Key Financial Insights</h3>
+                        <div class="theory-content">
+                            <p>Combined analysis reveals:</p>
+                            <ul>
+                                <li>Revenue Performance: ${findHighestRevenueCategory(data)} contributes ${calculateTopRevenuePct(data)}% of total revenue</li>
+                                <li>Seasonal Trends: Peak profits observed in ${findPeakMonth(data, 'Revenue')}</li>
+                                <li>Financial Balance: ${calculateRevenueExpenseRatio(data)}x revenue to expense ratio</li>
+                                <li>Growth Opportunities: ${generateGrowthRecommendation(data)}</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Existing Revenue vs Expenses Analysis -->
+                    <div class="theory-card">
+                        <h3>📊 Revenue vs Expenses Bar Chart Analysis</h3>
+                        <div class="theory-content">
+                            <p>The bar chart presents a comprehensive monthly comparison of revenue and expenses throughout the period. Key observations include:</p>
+                            <ul>
+                                <li>Peak Performance: The highest revenue of ₹${Math.max(...data.map(row => row.Revenue)).toLocaleString('en-IN')} was achieved in ${findPeakMonth(data, 'Revenue')}</li>
+                                <li>Cost Efficiency: ${findMostEfficientMonth(data)} showed the best cost management with expenses of ₹${Math.min(...data.map(row => row["Total Expenses"])).toLocaleString('en-IN')}</li>
+                                <li>Overall Performance: Total revenue reached ₹${data.reduce((sum, row) => sum + row.Revenue, 0).toLocaleString('en-IN')}, while expenses amounted to ₹${data.reduce((sum, row) => sum + row["Total Expenses"], 0).toLocaleString('en-IN')}</li>
+                                <li>Growth Trends: Revenue showed a ${calculateGrowthRate(data.map(row => row.Revenue)).toFixed(2)}% change from start to end, while expenses changed by ${calculateGrowthRate(data.map(row => row["Total Expenses"])).toFixed(2)}%</li>
+                                <li>Financial Health: The overall profit margin stands at ${((data.reduce((sum, row) => sum + row.Revenue, 0) - data.reduce((sum, row) => sum + row["Total Expenses"], 0)) / data.reduce((sum, row) => sum + row.Revenue, 0) * 100).toFixed(2)}%, indicating ${((data.reduce((sum, row) => sum + row.Revenue, 0) - data.reduce((sum, row) => sum + row["Total Expenses"], 0)) / data.reduce((sum, row) => sum + row.Revenue, 0) * 100) > 20 ? 'strong' : 'moderate'} financial performance</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="theory-card">
+                        <h3>🍩 Profit Distribution Pie Chart Analysis</h3>
+                        <div class="theory-content">
+                            <p>The pie chart visualizes the monthly profit distribution, revealing important patterns:</p>
+                            <ul>
+                                <li>Most Profitable Period: ${findMostEfficientMonth(data)} contributed the highest profit of ₹${Math.max(...data.map(row => row.Revenue - row["Total Expenses"])).toLocaleString('en-IN')}</li>
+                                <li>Total Profit: The cumulative profit reached ₹${(data.reduce((sum, row) => sum + row.Revenue, 0) - data.reduce((sum, row) => sum + row["Total Expenses"], 0)).toLocaleString('en-IN')}</li>
+                                <li>Average Monthly Profit: ₹${((data.reduce((sum, row) => sum + row.Revenue, 0) - data.reduce((sum, row) => sum + row["Total Expenses"], 0)) / data.length).toLocaleString('en-IN')}</li>
+                                <li>Profit Distribution: The chart segments clearly show how profits vary across months, helping identify seasonal patterns and business cycles</li>
+                                <li>Performance Insights: This visualization helps identify which months require strategic attention for profit optimization</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <style>
+                    .graph-theory {
+                        margin: 30px 0;
+                        padding: 25px;
+                        background: #2a2a2a;
+                        border-radius: 12px;
+                    }
+                    .theory-card {
+                        background: #333;
+                        padding: 20px;
+                        margin: 15px 0;
+                        border-radius: 8px;
+                    }
+                    .theory-card h3 {
+                        color: #4DD0E1;
+                        margin-bottom: 15px;
+                        font-size: 20px;
+                    }
+                    .theory-content p {
+                        color: #fff;
+                        margin-bottom: 15px;
+                        line-height: 1.6;
+                    }
+                    .theory-content ul {
+                        list-style: none;
+                        padding-left: 0;
+                    }
+                    .theory-content ul li {
+                        color: #ddd;
+                        margin: 12px 0;
+                        padding-left: 20px;
+                        position: relative;
+                        line-height: 1.5;
+                    }
+                    .theory-content ul li:before {
+                        content: "•";
+                        color: #4DD0E1;
+                        position: absolute;
+                        left: 0;
+                    }
+                </style>
+            `;
+
+            // Add these new helper functions
+            function findHighestRevenueCategory(data) {
+                const months = [...new Set(data.map(row => row.Month))];
+                return months.reduce((max, month) => {
+                    const monthRevenue = data.find(row => row.Month === month).Revenue;
+                    return monthRevenue > (data.find(row => row.Month === max)?.Revenue || 0) ? month : max;
+                }, months[0]);
+            }
+
+            function calculateTopRevenuePct(data) {
+                const totalRevenue = data.reduce((sum, row) => sum + row.Revenue, 0);
+                const maxRevenue = Math.max(...data.map(row => row.Revenue));
+                return ((maxRevenue / totalRevenue) * 100).toFixed(2);
+            }
+
+            function calculateRevenueExpenseRatio(data) {
+                const avgRevenue = data.reduce((sum, row) => sum + row.Revenue, 0) / data.length;
+                const avgExpense = data.reduce((sum, row) => sum + row["Total Expenses"], 0) / data.length;
+                return (avgRevenue / avgExpense).toFixed(2);
+            }
+
+            function generateGrowthRecommendation(data) {
+                const revenueGrowth = calculateGrowthRate(data.map(row => row.Revenue));
+                const expenseGrowth = calculateGrowthRate(data.map(row => row["Total Expenses"]));
+                
+                if (revenueGrowth < expenseGrowth) {
+                    return "Focus on revenue growth while maintaining expense levels";
+                } else if (expenseGrowth > 10) {
+                    return "Optimize expense management to improve profit margins";
+                } else {
+                    return "Maintain current growth strategy with focus on scaling operations";
+                }
+            }
+            
+            function getProfitPattern(data) {
+                const profits = data.map(row => row.Revenue - row["Total Expenses"]);
+                const variance = calculateVariance(profits);
+                return variance < 1000000 ? "Consistent" : 
+                       variance < 5000000 ? "Moderately Variable" : "Highly Variable";
+            }
+
+            function calculateVariance(values) {
+                const mean = values.reduce((a, b) => a + b) / values.length;
+                return values.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / values.length;
+            }
+            
+            // Insert theory after graphs
+            document.querySelector('.graphs-container').insertAdjacentHTML('afterend', graphTheory);
+            
+            // Continue with insights dashboard
+            const insights = generateInsights(data);
+            document.querySelector('.graph-theory').insertAdjacentHTML('afterend', insights);
+        }
+
+        // Add these helper functions
+        function findPeakMonth(data, metric) {
+            return data.reduce((max, curr) => curr[metric] > max[metric] ? curr : max).Month;
+        }
+
+        function findMostEfficientMonth(data) {
+            return data.reduce((best, curr) => 
+                (curr.Revenue - curr["Total Expenses"]) / curr.Revenue > 
+                (best.Revenue - best["Total Expenses"]) / best.Revenue ? curr : best
+            ).Month;
+        }
+
+        function findHighestProfitShare(data) {
+            const profits = data.map(row => row.Revenue - row["Total Expenses"]);
+            const totalProfit = profits.reduce((sum, profit) => sum + profit, 0);
+            const maxProfit = Math.max(...profits);
+            return ((maxProfit / totalProfit) * 100).toFixed(1);
+        }
+
+        function calculateProfitStability(data) {
+            const profits = data.map(row => row.Revenue - row["Total Expenses"]);
+            const variance = profits.reduce((sum, profit) => 
+                sum + Math.pow(profit - (profits.reduce((a, b) => a + b) / profits.length), 2), 0) / profits.length;
+            return variance < 1000000 ? "High" : variance < 5000000 ? "Medium" : "Low";
+        }
+
+        function generateInsights(data) {
+            const totalRevenue = data.reduce((sum, row) => sum + row.Revenue, 0);
+            const totalExpenses = data.reduce((sum, row) => sum + row["Total Expenses"], 0);
+            const netProfit = totalRevenue - totalExpenses;
+            const profitMargin = ((netProfit / totalRevenue) * 100).toFixed(2);
+            const monthlyGrowth = calculateMonthlyGrowth(data);
+            
+            // Calculate additional insights
+            const avgRevenue = totalRevenue / data.length;
+            const bestMonth = data.reduce((best, curr) => 
+                curr.Revenue - curr["Total Expenses"] > best.Revenue - best["Total Expenses"] ? curr : best
+            );
+            const worstMonth = data.reduce((worst, curr) => 
+                curr.Revenue - curr["Total Expenses"] < worst.Revenue - worst["Total Expenses"] ? curr : worst
+            );
+            const revenueGrowthRate = calculateGrowthRate(data.map(row => row.Revenue));
+        
+            return `
+                <div class="insights-dashboard">
+                    <div class="insight-card primary">
+                        <h3>Financial Overview</h3>
+                        <p class="value">₹${totalRevenue.toLocaleString('en-IN')}</p>
+                        <p class="label">Total Revenue</p>
+                        <p class="trend ${monthlyGrowth.revenue > 0 ? 'positive' : 'negative'}">
+                            ${monthlyGrowth.revenue > 0 ? '↑' : '↓'} ${Math.abs(monthlyGrowth.revenue).toFixed(2)}% MoM
+                        </p>
+                    </div>
+                    <div class="insight-card">
+                        <h3>Profitability</h3>
+                        <p class="value">₹${netProfit.toLocaleString('en-IN')}</p>
+                        <p class="label">Net Profit</p>
+                        <p class="trend ${profitMargin > 20 ? 'positive' : 'negative'}">
+                            Margin: ${profitMargin}%
+                        </p>
+                    </div>
+                    <div class="insight-card">
+                        <h3>Monthly Performance</h3>
+                        <p class="value">₹${avgRevenue.toLocaleString('en-IN')}</p>
+                        <p class="label">Average Monthly Revenue</p>
+                        <p class="trend ${revenueGrowthRate > 0 ? 'positive' : 'negative'}">
+                            Growth Rate: ${revenueGrowthRate.toFixed(2)}%
+                        </p>
+                    </div>
+                    <div class="insight-card">
+                        <h3>Best Performing Month</h3>
+                        <p class="value">${bestMonth.Month}</p>
+                        <p class="label">Profit: ₹${(bestMonth.Revenue - bestMonth["Total Expenses"]).toLocaleString('en-IN')}</p>
+                        <p class="trend positive">Revenue: ₹${bestMonth.Revenue.toLocaleString('en-IN')}</p>
+                    </div>
+                    <div class="insight-card">
+                        <h3>Expense Analysis</h3>
+                        <p class="value">₹${totalExpenses.toLocaleString('en-IN')}</p>
+                        <p class="label">Total Expenses</p>
+                        <p class="trend ${monthlyGrowth.expenses > 0 ? 'negative' : 'positive'}">
+                            ${monthlyGrowth.expenses > 0 ? '↑' : '↓'} ${Math.abs(monthlyGrowth.expenses).toFixed(2)}% MoM
+                        </p>
+                    </div>
+                    <div class="insight-card">
+                        <h3>Efficiency Metrics</h3>
+                        <p class="value">${((totalRevenue / totalExpenses) * 100).toFixed(2)}%</p>
+                        <p class="label">Revenue to Expense Ratio</p>
+                        <p class="trend ${(totalRevenue / totalExpenses) > 1.5 ? 'positive' : 'negative'}">
+                            Target: 150%
+                        </p>
+                    </div>
+                </div>
+                <style>
+                    .insights-dashboard {
+                        display: grid;
+                        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+                        gap: 25px;
+                        margin: 30px 0;
+                        padding: 30px;
+                        background: linear-gradient(145deg, #1a1a1a, #242424);
+                        border-radius: 16px;
+                        box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+                    }
+                    .insight-card {
+                        background: linear-gradient(145deg, #2c2c2c, #323232);
+                        padding: 25px;
+                        border-radius: 16px;
+                        text-align: center;
+                        transition: all 0.3s ease;
+                        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+                        border: 1px solid rgba(255,255,255,0.05);
+                    }
+                    .insight-card:hover {
+                        transform: translateY(-8px);
+                        box-shadow: 0 8px 25px rgba(77,208,225,0.15);
+                    }
+                    .insight-card.primary {
+                        background: linear-gradient(145deg, #2c2c2c, #3a3a3a);
+                        border: 2px solid #4DD0E1;
+                    }
+                    .insight-card h3 {
+                        color: #4DD0E1;
+                        margin: 0 0 20px 0;
+                        font-size: 20px;
+                        font-weight: 600;
+                        letter-spacing: 0.5px;
+                    }
+                    .value {
+                        font-size: 32px;
+                        font-weight: 700;
+                        color: white;
+                        margin: 15px 0;
+                        text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+                    }
+                    .label {
+                        color: #aaa;
+                        font-size: 15px;
+                        margin: 8px 0;
+                        letter-spacing: 0.5px;
+                    }
+                    .trend {
+                        font-size: 16px;
+                        margin: 15px 0;
+                        padding: 8px 15px;
+                        border-radius: 8px;
+                        font-weight: 500;
+                        display: inline-block;
+                    }
+                    .trend.positive { 
+                        color: #4CAF50;
+                        background: rgba(76, 175, 80, 0.15);
+                        border: 1px solid rgba(76, 175, 80, 0.3);
+                    }
+                    .trend.negative { 
+                        color: #F44336;
+                        background: rgba(244, 67, 54, 0.15);
+                        border: 1px solid rgba(244, 67, 54, 0.3);
+                    }
+                
+                    /* Graph container styles */
+                    .graphs-container {
+                        gap: 35px;
+                        margin: 35px 0;
+                    }
+
+                    #bar-chart, #pie-chart {
+                        background: linear-gradient(145deg, #1a1a1a, #242424);
+                        border-radius: 16px;
+                        padding: 25px;
+                        box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+                        border: 1px solid rgba(255,255,255,0.05);
+                    }
+
+                    /* AI Analysis container styles */
+                    .ai-analysis-container {
+                        background: linear-gradient(145deg, #2c2c2c, #323232);
+                        border-radius: 16px;
+                        box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+                        border: 1px solid rgba(255,255,255,0.05);
+                    }
+
+                    .analyze-btn {
+                        background: linear-gradient(145deg, #4a69bb, #5a79cb);
+                        box-shadow: 0 4px 15px rgba(74, 105, 187, 0.3);
+                        border-radius: 8px;
+                        font-weight: 600;
+                        letter-spacing: 0.5px;
+                    }
+
+                    .analyze-btn:hover {
+                        background: linear-gradient(145deg, #5a79cb, #4a69bb);
+                        transform: translateY(-3px);
+                        box-shadow: 0 6px 20px rgba(74, 105, 187, 0.4);
+                    }
+                </style>
+            `;
+        }
+    
+        function calculateGrowthRate(values) {
+            if (values.length < 2) return 0;
+            const firstValue = values[0];
+            const lastValue = values[values.length - 1];
+            return ((lastValue - firstValue) / firstValue) * 100;
+        }
+    
+        function calculateMonthlyGrowth(data) {
+            if (data.length < 2) return { revenue: 0, expenses: 0 };
+            
+            const lastMonth = data[data.length - 1];
+            const previousMonth = data[data.length - 2];
+            
+            return {
+                revenue: ((lastMonth.Revenue - previousMonth.Revenue) / previousMonth.Revenue) * 100,
+                expenses: ((lastMonth["Total Expenses"] - previousMonth["Total Expenses"]) / previousMonth["Total Expenses"]) * 100
+            };
+        }
+
+        function handleFinanceUpload() {
+            const fileInput = document.getElementById("financeFile");
+            if (!fileInput.files.length) {
+                alert("Please select a file first.");
+                return;
+            }
+ 
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                Papa.parse(event.target.result, {
+                    header: true,
+                    skipEmptyLines: true,
+                    complete: function(results) {
+                        data = results.data.map(row => ({
+                            Month: row.Month,
+                            Revenue: parseFloat(row.Revenue.toString().replace(/[^0-9.-]+/g, '')),
+                            "Total Expenses": parseFloat(row["Total Expenses"].toString().replace(/[^0-9.-]+/g, ''))
+                        })).filter(row => !isNaN(row.Revenue) && !isNaN(row["Total Expenses"]));
+                        
+                        if (data.length > 0) {
+                            generateFinanceGraphs(data);
+                        } else {
+                            alert("Invalid data format. Please check your CSV file.");
+                        }
+                    }
+                });
+            };
+            reader.readAsText(fileInput.files[0]);
+        } 
+    </script>
+</body>
+</html>
+
+<script>
+        function generateAIExplanation() {
+            const loading = document.getElementById('loading');
+            const aiAnalysis = document.getElementById('ai-analysis');
+            
+            loading.style.display = 'block';
+            aiAnalysis.innerHTML = '';
+
+            setTimeout(() => {
+                loading.style.display = 'none';
+                
+                const tipsHTML = `
+                    <div class="tips-dashboard">
+                        <div class="tips-section">
+                            <h3>📈 Revenue Optimization</h3>
+                            <div class="tip-card">
+                                <h4>Growth Analysis</h4>
+                                <ul>
+                                    <li>Peak revenue in ${findPeakMonth(data, 'Revenue')}</li>
+                                    <li>Growth rate: ${calculateGrowthRate(data.map(row => row.Revenue)).toFixed(2)}%</li>
+                                    <li>Consider seasonal pricing strategies</li>
+                                    <li>Focus on high-performing months</li>
+                                </ul>
+                            </div>
+                            <div class="tip-card">
+                                <h4>Revenue Stability</h4>
+                                <ul>
+                                    <li>Monthly average: ₹${(data.reduce((sum, row) => sum + row.Revenue, 0) / data.length).toLocaleString('en-IN')}</li>
+                                    <li>Revenue pattern: ${getProfitPattern(data)}</li>
+                                    <li>Implement consistent revenue streams</li>
+                                    <li>Develop recurring revenue models</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="tips-section">
+                            <h3>💰 Profit Enhancement</h3>
+                            <div class="tip-card">
+                                <h4>Margin Improvement</h4>
+                                <ul>
+                                    <li>Current profit margin: ${((data.reduce((sum, row) => sum + row.Revenue, 0) - data.reduce((sum, row) => sum + row["Total Expenses"], 0)) / data.reduce((sum, row) => sum + row.Revenue, 0) * 100).toFixed(2)}%</li>
+                                    <li>Best performing month: ${findMostEfficientMonth(data)}</li>
+                                    <li>Optimize cost structure</li>
+                                    <li>Focus on high-margin activities</li>
+                                </ul>
+                            </div>
+                            <div class="tip-card">
+                                <h4>Strategic Planning</h4>
+                                <ul>
+                                    <li>Profit stability: ${calculateProfitStability(data)}</li>
+                                    <li>Highest profit share: ${findHighestProfitShare(data)}%</li>
+                                    <li>Develop contingency plans</li>
+                                    <li>Build strategic reserves</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="tips-section">
+                            <h3>📊 Expense Management</h3>
+                            <div class="tip-card">
+                                <h4>Cost Control</h4>
+                                <ul>
+                                    <li>Expense trend: ${calculateGrowthRate(data.map(row => row["Total Expenses"])).toFixed(2)}% change</li>
+                                    <li>Revenue/Expense ratio: ${calculateRevenueExpenseRatio(data)}</li>
+                                    <li>Identify cost reduction opportunities</li>
+                                    <li>Implement budget controls</li>
+                                </ul>
+                            </div>
+                            <div class="tip-card">
+                                <h4>Efficiency Measures</h4>
+                                <ul>
+                                    <li>Most efficient month: ${findMostEfficientMonth(data)}</li>
+                                    <li>Apply successful cost strategies</li>
+                                    <li>Monitor expense categories</li>
+                                    <li>Automate expense tracking</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                aiAnalysis.innerHTML = tipsHTML;
+            }, 1500);
+        }
+    </script>
+    
+
+
+
+
+
+
+
+

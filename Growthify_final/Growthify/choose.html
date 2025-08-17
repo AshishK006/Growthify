@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Business Dashboard</title>
+    <link rel="stylesheet" href="Choosestyle.css">
+</head>
+<body>
+    <div class="container">
+        <h2>Choose your starting solution</h2>
+        <p class="description">Get started with the right tools for your business. Choose one or more solutions below to begin.</p>
+        <div class="box-container">
+            <div class="box" onclick="toggleBox(this)" data-option="Sales">
+                <h3>Sales</h3>
+                <p>Sell smarter, grow faster.</p>
+            </div>
+            <div class="box" onclick="toggleBox(this)" data-option="Marketing">
+                <h3>Marketing</h3>
+                <p>Boost your brand visibility.</p>
+            </div>
+            <div class="box" onclick="toggleBox(this)" data-option="Financial">
+                <h3>Financial</h3>
+                <p>Manage budgets and cash flow.</p>
+            </div>
+            <div class="box" onclick="toggleBox(this)" data-option="Website Builder">
+                <h3>Website Builder</h3>
+                <p>Create and launch your site easily.</p>
+            </div>
+        </div>
+        <button class="continue-btn" onclick="continueToDashboard()">Continue</button>
+    </div>
+
+    <script src="choosejs.js"></script>
+</body>
+</html>
+
+

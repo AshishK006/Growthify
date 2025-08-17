@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Details Form</title>
+    <style>
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #f4f4f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        form {
+            background-color: #ffffff;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+            max-width: 400px;
+            width: 100%;
+        }
+
+        h2 {
+            text-align: center;
+            color: #333;
+            font-size: 24px;
+            margin-bottom: 30px;
+            font-weight: 500;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #333;
+        }
+
+        input[type="text"], input[type="email"], input[type="tel"], input[type="password"], input[type="url"] {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 20px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background-color: #f9f9f9;
+            font-size: 15px;
+            box-sizing: border-box;
+            transition: border-color 0.3s ease, background-color 0.3s ease;
+        }
+
+        input[type="text"]:focus, input[type="email"]:focus, input[type="tel"]:focus, input[type="password"]:focus, input[type="url"]:focus {
+            border-color: #7d8da1;
+            background-color: #fff;
+            outline: none;
+        }
+
+        .conditional-fields {
+            display: none;
+        }
+        .radio-group {
+    margin-bottom: 20px;
+}
+
+        .btn {
+            display: block;
+            width: fit-content;
+            padding: 14px 40px; 
+            background-color: #4e90a4;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            color: white;
+            cursor: not-allowed;
+            transition: background-color 0.3s ease;
+            text-align: center;
+            text-decoration: none;
+            margin: 20px auto 0;
+        }
+
+        .btn.enabled {
+            background-color: #4e90a4;
+            cursor: pointer;
+        }
+
+        .btn:hover.enabled {
+            background-color: #407d8b;
+        }
+
+        .error {
+            color: red;
+            font-size: 12px;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 500px) {
+            form {
+                padding: 30px;
+            }
+        }
+    </style>
+
+<script>
+    function toggleWebsiteFields() {
+        const hasWebsite = document.querySelector('input[name="hasWebsite"]:checked')?.value;
+        const websiteFields = document.getElementById('websiteFields');
+        const noWebsiteFields = document.getElementById('noWebsiteFields');
+
+        if (hasWebsite === 'yes') {
+            websiteFields.style.display = 'block';
+            noWebsiteFields.style.display = 'none';
+        } else if (hasWebsite === 'no') {
+            websiteFields.style.display = 'none';
+            noWebsiteFields.style.display = 'block';
+        }
+        toggleSubmitButton();
+    }
+
+    function validatePassword() {
+        const password = document.getElementById('password').value;
+        const passwordError = document.getElementById('passwordError');
+        const regex = /^(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&#])[A-Za-z\d@$!%*?&#]{8}$/;
+
+        if (!regex.test(password)) {
+            passwordError.textContent = "Password must be exactly 8 characters with 1 capital letter, 1 special character, and 1 numeric character.";
+            return false;
+        } else {
+            passwordError.textContent = "";
+            return true;
+        }
+    }
+
+    function validateFullName() {
+        const fullName = document.getElementById('fullName').value;
+        const fullNameError = document.getElementById('fullNameError');
+        const regex = /^[a-zA-Z\s]+$/;
+
+        if (!regex.test(fullName)) {
+            fullNameError.textContent = "Full name should contain only letters and spaces.";
+            return false;
+        } else {
+            fullNameError.textContent = "";
+            return true;
+        }
+    }
+
+    function validateEmail() {
+        const email = document.getElementById('email').value;
+        const emailError = document.getElementById('emailError');
+        const regex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+
+        if (!regex.test(email)) {
+            emailError.textContent = "Please enter a valid email address.";
+            return false;
+        } else {
+            emailError.textContent = "";
+            return true;
+        }
+    }
+
+    function validateMobile() {
+        const mobile = document.getElementById('mobile').value;
+        const mobileError = document.getElementById('mobileError');
+        const regex = /^[0-9]{10}$/;
+
+        if (!regex.test(mobile)) {
+            mobileError.textContent = "Mobile number must be 10 digits.";
+            return false;
+        } else {
+            mobileError.textContent = "";
+            return true;
+        }
+    }
+
+    function validateConditionalFields() {
+        const hasWebsite = document.querySelector('input[name="hasWebsite"]:checked')?.value;
+        const websiteError = document.getElementById('websiteError');
+
+        if (hasWebsite === 'yes') {
+            const websiteLink = document.getElementById('websiteLink').value;
+            if (websiteLink === "") {
+                websiteError.textContent = "Website link is required when you select 'Yes'.";
+                return false;
+            }
+        } else if (hasWebsite === 'no') {
+            const companyNameNo = document.getElementById('companyNameNo').value;
+            const domainNo = document.getElementById('domainNo').value;
+            if (companyNameNo === "" || domainNo === "") {
+                websiteError.textContent = "Company name and domain are required when you select 'No'.";
+                return false;
+            }
+        }
+        websiteError.textContent = "";
+        return true;
+    }
+
+    function toggleSubmitButton() {
+        const isValidFullName = validateFullName();
+        const isValidEmail = validateEmail();
+        const isValidMobile = validateMobile();
+        const isValidPassword = validatePassword();
+        const isValidConditionalFields = validateConditionalFields();
+
+        const submitButton = document.getElementById("submitButton");
+        const hasWebsite = document.querySelector('input[name="hasWebsite"]:checked')?.value;
+
+        if (isValidFullName && isValidEmail && isValidMobile && isValidPassword && isValidConditionalFields) {
+            submitButton.classList.add("enabled");
+            submitButton.style.cursor = "pointer";
+            submitButton.href = hasWebsite === 'yes' ? "choose2.html" : "choose.html";
+        } else {
+            submitButton.classList.remove("enabled");
+            submitButton.style.cursor = "not-allowed";
+            submitButton.href = "#";
+        }
+    }
+</script>
+
+</head>
+<body>
+
+    <form oninput="toggleSubmitButton()">
+        <h2>Details Form</h2>
+
+        <label for="fullName">Full Name:</label>
+        <input type="text" id="fullName" name="fullName" placeholder="John Doe" required onkeyup="validateFullName()">
+        <span id="fullNameError" class="error"></span>
+
+        <label for="email">E-mail:</label>
+        <input type="email" id="email" name="email" placeholder="email@example.com" required onkeyup="validateEmail()">
+        <span id="emailError" class="error"></span>
+
+        <label for="mobile">Mobile No:</label>
+        <input type="tel" id="mobile" name="mobile" pattern="[0-9]{10}" placeholder="1234567890" required onkeyup="validateMobile()">
+        <span id="mobileError" class="error"></span>
+
+        <label for="password">Password:</label>
+        <input type="password" id="password" name="password" maxlength="8" placeholder="8-character password" required onkeyup="validatePassword()">
+        <span id="passwordError" class="error"></span>
+
+        <div class="radio-group">
+            <label>Do you have a website?</label>
+            <div>
+                <input type="radio" id="yes" name="hasWebsite" value="yes" onclick="toggleWebsiteFields()" required> Yes
+                <input type="radio" id="no" name="hasWebsite" value="no" onclick="toggleWebsiteFields()"> No
+            </div>
+        </div>
+
+        <div id="websiteFields" class="conditional-fields">
+            <label for="companyNameYes">Company/Website Name:</label>
+            <input type="text" id="companyNameYes" name="companyNameYes">
+
+            <label for="domainYes">Domain:</label>
+            <input type="text" id="domainYes" name="domainYes">
+
+            <label for="websiteLink">Website Link:</label>
+            <input type="url" id="websiteLink" name="websiteLink">
+        </div>
+
+        <div id="noWebsiteFields" class="conditional-fields">
+            <label for="companyNameNo">Company Name:</label>
+            <input type="text" id="companyNameNo" name="companyNameNo">
+            
+            <label for="domainNo">Domain:</label>
+            <input type="text" id="domainNo" name="domainNo">
+        </div>
+        
+        <span id="websiteError" class="error"></span>
+
+        <a id="submitButton" class="btn">Submit</a>
+    </form>
+
+</body>
+</html>
+
+
+
+

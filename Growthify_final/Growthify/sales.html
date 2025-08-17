@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sales Dashboard</title>
+    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.2/papaparse.min.js"></script>
+    <script src="ai_explanation.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="navbar">
+        <h1>Sales Dashboard</h1>
+        <a href="dashboard.html" class="back-button">← Back to Main Dashboard</a>
+    </div>
+
+    <!-- Add Dashboard Metrics -->
+    <div class="metrics-dashboard" style="display: none;">
+        <div class="metric-card">
+            <h3>Financial Overview</h3>
+            <div class="metric-value">₹4,70,51,821</div>
+            <p>Total Revenue</p>
+            <span class="badge positive">↑ 7.16% MoM</span>
+        </div>
+ 
+        <div class="metric-card">
+            <h3>Profitability</h3>
+            <div class="metric-value">₹1,12,94,572.078</div>
+            <p>Net Profit</p>
+            <span class="badge neutral">Margin: 24.00%</span>
+        </div>
+
+        <div class="metric-card">
+            <h3>Monthly Performance</h3>
+            <div class="metric-value">₹42,930,494</div>
+            <p>Average Monthly Revenue</p>
+            <span class="badge negative">Growth Rate: -36.85%</span>
+        </div>
+
+        <div class="metric-card">
+            <h3>Best Performing Month</h3>
+            <div class="metric-value">March</div>
+            <p>Profit: ₹14,392,881</p>
+            <span class="badge positive">Revenue: ₹59,959</span>
+        </div>
+
+        <div class="metric-card">
+            <h3>Expense Analysis</h3>
+            <div class="metric-value">₹3,57,57,248.922</div>
+            <p>Total Expenses</p>
+            <span class="badge positive">↑ 7.16% MoM</span>
+        </div>
+
+        <div class="metric-card">
+            <h3>Efficiency Metrics</h3>
+            <div class="metric-value">131.59%</div>
+            <p>Revenue to Expense Ratio</p>
+            <span class="badge neutral">Target: 150%</span>
+        </div>
+    </div>
+
+    <div class="content">
+        <div class="upload-container">
+            <h2>Upload Sales Data</h2>
+            <input type="file" id="csvFile" accept=".csv">
+            <button onclick="handleFileUpload()">Upload Sales Data</button>
+        </div>
+     
+        <div class="graphs-container">
+            <div id="bar-chart"></div>
+            <div id="pie-chart"></div>
+        </div>
+
+        <!-- Graph theory will be inserted here by generateSalesSummary() -->
+
+        <!-- Move AI analysis container outside and after graphs-container -->
+        <div class="ai-analysis-container" style="display: none;">
+            <button class="analyze-btn" onclick="generateAIAnalysis()">Generate Tips</button>
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                Analyzing your business data...
+            </div>
+            <div class="ai-result" id="ai-result"></div>
+        </div>
+    </div>
+
+    <style>
+        .ai-analysis-container {
+            max-width: 1400px;
+            margin: 40px auto;
+            padding: 20px;
+            text-align: center;
+        }
+        .analyze-btn {
+            background: #4DD0E1;
+            color: #1a1a1a;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+        .analyze-btn:hover {
+            background: #26C6DA;
+            transform: translateY(-2px);
+        }
+        .loading {
+            margin-top: 20px;
+            color: #fff;
+        }
+        .ai-result {
+            margin-top: 30px;
+            text-align: left;
+        }
+    </style>
+
+        <!-- Remove these redundant closing tags at the bottom -->
+        <div id="ai-explanation"></div>
+                </div>
+            </div>
+        </div>
+      </div>
+
+    <script>
+        function generateGraphs(data) {
+            // Validate data
+            if (!data || !Array.isArray(data) || data.length === 0) {
+                alert("Invalid data format");
+                return;
+            }
+
+            // Clear and show container
+            const graphsContainer = document.querySelector('.graphs-container');
+            graphsContainer.style.display = "block";
+            document.getElementById('bar-chart').innerHTML = '';
+            document.getElementById('pie-chart').innerHTML = '';
+            
+            // Log data for debugging
+            console.log("Processing data:", data);
+            
+            try {
+                generateBarChart(data);
+                generatePieChart(data);
+                generateSalesSummary(data);
+            } catch (error) {
+                console.error("Error generating graphs:", error);
+                alert("Error generating graphs. Please check your data format.");
+            }
+        }
+
+        function handleFileUpload() {
+            const fileInput = document.getElementById("csvFile");
+            if (fileInput.files.length === 0) {
+                alert("Please select a file first.");
+                return;
+            }
+
+            const file = fileInput.files[0];
+            Papa.parse(file, {
+                header: true,
+                skipEmptyLines: true,
+                dynamicTyping: true,
+                complete: function(results) {
+                    if (results.data && results.data.length > 0) {
+                        // Clear previous summary
+                        const existingSummary = document.querySelector('.sales-summary');
+                        if (existingSummary) {
+                            existingSummary.remove();
+                        }
+                        
+                        // Generate new graphs and summary with uploaded data
+                        generateGraphs(results.data);
+                        
+                        // Store the data globally for AI analysis
+                        window.salesData = results.data;
+
+                        // Show AI analysis button after data is loaded
+                        const aiContainer = document.querySelector('.ai-analysis-container');
+                        aiContainer.style.display = 'block';
+                    } else {
+                        alert("No data found in the CSV file.");
+                    }
+                },
+                error: function(error) {
+                    console.error('Error:', error);
+                    alert("Error parsing CSV file.");
+                }
+            });
+        }
+
+        function generatePieChart(data) {
+            let monthSales = {};
+            data.forEach(row => {
+                let month = row["Month"];
+                let sales = parseFloat(row["Sales"]); // Changed from Revenue to Sales
+                if (month && !isNaN(sales)) {
+                    monthSales[month] = (monthSales[month] || 0) + sales;
+                }
+            });
+
+            // Rest of the pie chart code remains the same
+
+            let trace = {
+                labels: Object.keys(monthSales),
+                values: Object.values(monthSales),
+                type: 'pie',
+                textinfo: 'label+percent',
+                marker: {
+                    colors: ['#4a69bb', '#5f7dff', '#3a57a0', '#6c8cff', '#2c3e50']
+                }
+            };
+
+            let layout = {
+                title: {
+                    text: 'Monthly Revenue Distribution',
+                    font: { size: 24, color: 'white' }
+                },
+                height: 600,
+                paper_bgcolor: '#2c2c2c',
+                showlegend: true,
+                legend: {
+                    font: { color: 'white' },
+                    bgcolor: 'rgba(0,0,0,0)'
+                }
+            };
+
+            let config = {
+                responsive: true,
+                displayModeBar: true,
+                displaylogo: false
+            };
+
+            Plotly.newPlot('pie-chart', [trace], layout, config);
+        }
+
+        function generateBarChart(data) {
+            // Aggregate sales by product
+            let productSales = {};
+            data.forEach(row => {
+                let product = row["Product"];
+                let sales = parseFloat(row["Sales"]);
+                if (product && !isNaN(sales)) {
+                    productSales[product] = (productSales[product] || 0) + sales;
+                }
+            });
+
+            let trace = {
+                x: Object.keys(productSales),
+                y: Object.values(productSales),
+                type: 'bar',
+                marker: {
+                    color: [
+                        '#4DD0E1', '#FFD54F', '#FF8A65', '#E1BEE7', '#AED581',
+                        '#FF9E80', '#B39DDB', '#81D4FA', '#FFB74D', '#A5D6A7',
+                        '#F48FB1', '#90CAF9'  // Added more colors for larger datasets
+                    ]
+                }
+            };
+
+            let layout = {
+                title: {
+                    text: 'Sales by Product',
+                    font: { size: 24, color: 'white' }
+                },
+                plot_bgcolor: '#2c2c2c',
+                paper_bgcolor: '#2c2c2c',
+                height: 600,
+                xaxis: {
+                    title: { text: 'Product', font: { color: 'white' } },
+                    tickfont: { color: 'white' },
+                    gridcolor: '#404040'
+                },
+                yaxis: {
+                    title: { text: 'Sales', font: { color: 'white' } },
+                    tickfont: { color: 'white' },
+                    gridcolor: '#404040',
+                    tickformat: '.1fM',
+                    range: [0, Math.max(...Object.values(productSales)) * 1.2]  // Dynamic range based on data
+                },
+                showlegend: true,
+                legend: {
+                    title: { text: 'Product' },
+                    x: 1.1,
+                    y: 1,
+                    font: { color: 'white' },
+                    bgcolor: 'rgba(0,0,0,0)'
+                }
+            };
+
+            let config = {
+                responsive: true,
+                displayModeBar: true,
+                displaylogo: false
+            };
+
+            Plotly.newPlot('bar-chart', [trace], layout, config);
+        }
+
+
+        function generateSalesSummary(data) {
+            const graphTheory = `
+                <div class="graph-theory">
+                    <h3>📊 Revenue vs Expenses Bar Chart Analysis</h3>
+                    <p>The bar chart presents a comprehensive monthly comparison of revenue and expenses throughout the period. Key observations include:</p>
+                    <ul>
+                        <li>Peak Performance: The highest revenue of ₹${Math.max(...data.map(row => row.Sales)).toLocaleString('en-IN')} was achieved in ${findPeakMonth(data)}</li>
+                        <li>Cost Efficiency: ${findBestMonth(data)} showed the best performance with sales of ₹${Math.min(...data.map(row => row.Sales)).toLocaleString('en-IN')}</li>
+                        <li>Overall Performance: Total sales reached ₹${data.reduce((sum, row) => sum + row.Sales, 0).toLocaleString('en-IN')}</li>
+                        <li>Growth Trends: Sales showed a ${calculateGrowthRate(data.map(row => row.Sales))}% change from start to end</li>
+                        <li>Financial Health: The overall profit margin stands at ${calculateMargin(data)}%, indicating strong sales performance</li>
+                    </ul>
+
+                    <h3>🍩 Profit Distribution Pie Chart Analysis</h3>
+                    <p>The pie chart visualizes the monthly sales distribution, revealing important patterns:</p>
+                    <ul>
+                        <li>Most Profitable Period: ${findPeakMonth(data)} contributed the highest sales of ₹${Math.max(...data.map(row => row.Sales)).toLocaleString('en-IN')}</li>
+                        <li>Total Sales: The cumulative sales reached ₹${data.reduce((sum, row) => sum + row.Sales, 0).toLocaleString('en-IN')}</li>
+                        <li>Average Monthly Sales: ₹${(data.reduce((sum, row) => sum + row.Sales, 0) / new Set(data.map(row => row.Month)).size).toLocaleString('en-IN')}</li>
+                        <li>Sales Distribution: The chart segments clearly show how sales vary across months, helping identify seasonal patterns and business cycles</li>
+                        <li>Performance Insights: This visualization helps identify which months require strategic attention for sales optimization</li>
+                    </ul>
+                </div>
+                <style>
+                    .graph-theory {
+                        background: #2a2a2a;
+                        padding: 25px;
+                        margin: 20px 0;
+                        border-radius: 8px;
+                    }
+                    .graph-theory h3 {
+                        color: #4DD0E1;
+                        margin: 25px 0 15px 0;
+                        font-size: 18px;
+                    }
+                    .graph-theory h3:first-child {
+                        margin-top: 0;
+                    }
+                    .graph-theory p {
+                        color: #ffffff;
+                        margin-bottom: 15px;
+                    }
+                    .graph-theory ul {
+                        list-style: none;
+                        padding-left: 0;
+                        margin-bottom: 30px;
+                    }
+                    .graph-theory ul li {
+                        color: #4DD0E1;
+                        margin: 10px 0;
+                        padding-left: 15px;
+                        position: relative;
+                        line-height: 1.5;
+                    }
+                    .graph-theory ul li:before {
+                        content: "•";
+                        position: absolute;
+                        left: 0;
+                        color: #4DD0E1;
+                    }
+                </style>
+            `;
+
+            // Helper functions
+            function findPeakMonth(data) {
+                const monthlyTotals = data.reduce((acc, row) => {
+                    acc[row.Month] = (acc[row.Month] || 0) + row.Sales;
+                    return acc;
+                }, {});
+                return Object.entries(monthlyTotals).sort((a, b) => b[1] - a[1])[0][0];
+            }
+
+            function findBestMonth(data) {
+                const monthlyTotals = data.reduce((acc, row) => {
+                    acc[row.Month] = (acc[row.Month] || 0) + row.Sales;
+                    return acc;
+                }, {});
+                return Object.entries(monthlyTotals).sort((a, b) => b[1] - a[1])[1][0];
+            }
+
+            function calculateGrowthRate(values) {
+                const firstValue = values[0];
+                const lastValue = values[values.length - 1];
+                return ((lastValue - firstValue) / firstValue * 100).toFixed(2);
+            }
+
+            function calculateMargin(data) {
+                const totalSales = data.reduce((sum, row) => sum + row.Sales, 0);
+                const avgSales = totalSales / data.length;
+                return ((totalSales - avgSales) / totalSales * 100).toFixed(2);
+            }
+
+            // Insert the theory after graphs container
+            const graphsContainer = document.querySelector('.graphs-container');
+            const existingTheory = document.querySelector('.graph-theory');
+            if (existingTheory) {
+                existingTheory.remove();
+            }
+            graphsContainer.insertAdjacentHTML('afterend', graphTheory);
+        }
+    </script>
+
+    <style>
+        .graphs-container {
+            display: none;
+            margin-top: 30px;
+        }
+        #bar-chart, #pie-chart {
+            width: 100%;
+            margin-bottom: 30px;
+            background: #2c2c2c;
+            border-radius: 8px;
+            padding: 20px;
+        }
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 20px 0;
+        }
+        .ai-analysis-container {
+            margin-top: 30px;
+        }
+    </style>
+</body>
+</html>
+
+<!-- Remove the second <script> tag at the bottom of the file -->
+<script>
+// Add these functions before generateAIAnalysis
+    function calculateRevenueMetrics(data) {
+        const total = data.reduce((sum, row) => sum + row.Sales, 0);
+        const monthlyTotals = {};
+        let highest = 0;
+        
+        data.forEach(row => {
+            if (!monthlyTotals[row.Month]) {
+                monthlyTotals[row.Month] = 0;
+            }
+            monthlyTotals[row.Month] += row.Sales;
+            highest = Math.max(highest, monthlyTotals[row.Month]);
+        });
+
+        return {
+            total: total,
+            monthly: {
+                totals: monthlyTotals,
+                average: total / Object.keys(monthlyTotals).length,
+                highest: highest
+            }
+        };
+    }
+
+    function analyzeTrends(data) {
+        const monthlyTotals = {};
+        data.forEach(row => {
+            if (!monthlyTotals[row.Month]) {
+                monthlyTotals[row.Month] = 0;
+            }
+            monthlyTotals[row.Month] += row.Sales;
+        });
+
+        const months = Object.keys(monthlyTotals).sort();
+        return months.map((month, index) => {
+            const growth = index > 0 
+                ? ((monthlyTotals[month] - monthlyTotals[months[index-1]]) / monthlyTotals[months[index-1]] * 100).toFixed(2)
+                : 0;
+            return {
+                month,
+                sales: monthlyTotals[month],
+                growth: parseFloat(growth)
+            };
+        });
+    }
+
+    function calculateProductGrowth(name, data) {
+        return ((data.sales / data.count) * 100).toFixed(2);
+    }
+
+        function generateAIAnalysis() {
+            const loading = document.getElementById('loading');
+            const aiResult = document.getElementById('ai-result');
+            const analyzeBtn = document.querySelector('.analyze-btn');
+            
+            loading.style.display = 'block';
+            analyzeBtn.disabled = true;
+            aiResult.innerHTML = '';
+
+            try {
+                const data = window.salesData;
+                if (!data) throw new Error('No sales data available');
+
+                // Calculate comprehensive metrics
+                const analysis = {
+                    revenue: calculateRevenueMetrics(data),
+                    products: analyzeProducts(data),
+                    seasonality: analyzeSeasonality(data),
+                    profitability: analyzeProfitability(data),
+                    growth: calculateGrowthMetrics(data),
+                    trends: analyzeTrends(data),
+                    monthlyMetrics: calculateMonthlyMetrics(data)
+                };
+
+                const insights = `
+                    <div class="ai-insights-dashboard">
+                        <div class="insight-card recommendations">
+                            <h3>🎯 Action Items</h3>
+                            ${generateImmediateActions(analysis)}
+                        </div>
+                    </div>
+                `;
+
+                aiResult.innerHTML = insights;
+
+            } catch (error) {
+                aiResult.innerHTML = `<div class="error-message">Error generating analysis: ${error.message}</div>`;
+                console.error('AI Analysis Error:', error);
+            } finally {
+                loading.style.display = 'none';
+                analyzeBtn.disabled = false;
+            }
+        }
+
+        // Add these helper functions before generateAIAnalysis
+        function calculateMonthlyMetrics(data) {
+            const monthlyData = {};
+            data.forEach(row => {
+                if (!monthlyData[row.Month]) {
+                    monthlyData[row.Month] = {
+                        sales: 0,
+                        count: 0
+                    };
+                }
+                monthlyData[row.Month].sales += row.Sales;
+                monthlyData[row.Month].count++;
+            });
+            return monthlyData;
+        }
+
+        function getUpcomingPeakMonth(data) {
+            const monthlyData = calculateMonthlyMetrics(data);
+            const sortedMonths = Object.entries(monthlyData)
+                .sort((a, b) => b[1].sales - a[1].sales);
+            return sortedMonths[0][0];
+        }
+
+        function analyzeProducts(data) {
+            const productData = {};
+            data.forEach(row => {
+                if (!productData[row.Product]) {
+                    productData[row.Product] = {
+                        sales: 0,
+                        count: 0
+                    };
+                } 
+                productData[row.Product].sales += row.Sales;
+                productData[row.Product].count++;
+            });
+            return Object.entries(productData)
+                .map(([name, data]) => ({
+                    name,
+                    revenue: data.sales,
+                    growth: calculateProductGrowth(name, data)
+                }))
+                .sort((a, b) => b.revenue - a.revenue);
+        }
+
+        function analyzeTrends(data) {
+            const monthlyTrends = {};
+            data.forEach(row => {
+                if (!monthlyTrends[row.Month]) {
+                    monthlyTrends[row.Month] = 0;
+                }
+                monthlyTrends[row.Month] += row.Sales;
+            });
+            return Object.entries(monthlyTrends)
+                .map(([month, sales]) => ({
+                    month,
+                    sales,
+                    growth: calculateMonthlyGrowth(month, monthlyTrends)
+                }));
+        }
+
+        function analyzeSeasonality(data) {
+            const monthlyData = {};
+            data.forEach(row => {
+                if (!monthlyData[row.Month]) {
+                    monthlyData[row.Month] = [];
+                }
+                monthlyData[row.Month].push(row.Sales);
+            });
+            return monthlyData;
+        }
+
+        function analyzeProfitability(data) {
+            const totalSales = data.reduce((sum, row) => sum + row.Sales, 0);
+            const avgSales = totalSales / data.length;
+            return {
+                total: totalSales,
+                average: avgSales,
+                margin: ((totalSales - avgSales) / totalSales * 100).toFixed(2)
+            };
+        }
+
+        function calculateGrowthMetrics(data) {
+            const monthlyTotals = {};
+            data.forEach(row => {
+                if (!monthlyTotals[row.Month]) {
+                    monthlyTotals[row.Month] = 0;
+                }
+                monthlyTotals[row.Month] += row.Sales;
+            });
+            const months = Object.keys(monthlyTotals).sort();
+            const firstMonth = monthlyTotals[months[0]];
+            const lastMonth = monthlyTotals[months[months.length - 1]];
+            const growthRate = ((lastMonth - firstMonth) / firstMonth * 100).toFixed(2);
+            return {
+                percentage: growthRate,
+                trend: growthRate > 0 ? 'Upward' : 'Downward'
+            };
+        }
+
+        function generateProductInsights(products) {
+            return `
+                <ul>
+                    ${products.map(p => `
+                        <li>
+                            <strong>${p.name}</strong>: Revenue ₹${p.revenue.toLocaleString('en-IN')}
+                            <br>Growth: ${p.growth}%
+                        </li>
+                    `).join('')}
+                </ul>
+            `;
+        }
+
+        function generateTrendInsights(trends) {
+            return `
+                <ul>
+                    ${trends.map(t => `
+                        <li>
+                            ${t.month}: ₹${t.sales.toLocaleString('en-IN')}
+                            <br>Monthly Growth: ${t.growth}%
+                        </li>
+                    `).join('')}
+                </ul>
+            `;
+        }
+
+        function generateShortTermRecommendations(analysis) {
+            return `
+                <ul>
+                    <li>Focus on top-performing products: ${getTopProducts(analysis.products)}</li>
+                    <li>Address seasonal variations in ${getWeakestMonths(analysis.trends)}</li>
+                    <li>Optimize inventory for peak seasons</li>
+                    <li>Implement targeted marketing campaigns</li>
+                </ul>
+            `;
+        }
+
+        function generateLongTermStrategy(analysis) {
+            return `
+                <ul>
+                    <li>Expand product lines in growth categories</li>
+                    <li>Develop market expansion plans</li>
+                    <li>Invest in operational efficiency</li>
+                    <li>Build customer loyalty programs</li>
+                </ul>
+            `;
+        }
+
+        function generateRiskAnalysis(analysis) {
+            return `
+                <ul>
+                    <li>Market volatility impact assessment</li>
+                    <li>Competitive pressure analysis</li>
+                    <li>Operational risk evaluation</li>
+                    <li>Financial risk mitigation strategies</li>
+                </ul>
+            `;
+        }
+
+        function generatePerformanceMetrics(analysis) {
+            return `
+                <ul>
+                    <li>Revenue Growth: ${analysis.growth.percentage}%</li>
+                    <li>Profit Margin: ${analysis.profitability.margin}%</li>
+                    <li>Monthly Performance Variance: ${calculateVariance(analysis.revenue.monthly)}%</li>
+                    <li>Product Diversity Score: ${calculateProductDiversity(analysis.products)}</li>
+                </ul>
+            `;
+        }
+
+        // Helper utility functions
+        function calculateProductGrowth(product, data) {
+            return ((data.sales / data.count) * 100).toFixed(2);
+        }
+
+        function calculateMonthlyGrowth(month, trends) {
+            return ((trends[month] || 0) * 100).toFixed(2);
+        }
+
+        function getTopProducts(products) {
+            return products.slice(0, 3).map(p => p.name).join(', ');
+        }
+
+        function getWeakestMonths(trends) {
+            return trends
+                .sort((a, b) => a.sales - b.sales)
+                .slice(0, 2)
+                .map(t => t.month)
+                .join(', ');
+        }
+
+        function calculateVariance(monthly) {
+            return ((monthly.highest - monthly.average) / monthly.average * 100).toFixed(2);
+        }
+
+        function calculateProductDiversity(products) {
+            return Math.min(10, products.length).toFixed(1);
+        }
+
+        function generateDetailedProductAnalysis(products) {
+                const topProducts = products.slice(0, 5);
+                return `
+                    <div class="product-details">
+                        ${topProducts.map((p, index) => `
+                            <div class="product-item">
+                                <span class="rank">#${index + 1}</span>
+                                <strong>${p.name}</strong>
+                                <div class="metrics">
+                                    <span>Revenue: ₹${p.revenue.toLocaleString('en-IN')}</span>
+                                    <span>Growth: ${p.growth}%</span>
+                                </div>
+                                <div class="recommendation">
+                                    ${getProductRecommendation(p)}
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+
+            function generateDetailedTrendAnalysis(trends) {
+                const sortedTrends = [...trends].sort((a, b) => b.sales - a.sales);
+                return `
+                    <div class="trend-details">
+                        <div class="trend-summary">
+                            <p>Best Month: ${sortedTrends[0].month} (₹${sortedTrends[0].sales.toLocaleString('en-IN')})</p>
+                            <p>Growth Pattern: ${calculateGrowthPattern(trends)}</p>
+                        </div>
+                        <div class="monthly-breakdown">
+                            ${sortedTrends.map(t => `
+                                <div class="month-item">
+                                    <strong>${t.month}</strong>
+                                    <span>₹${t.sales.toLocaleString('en-IN')}</span>
+                                    <span class="${t.growth > 0 ? 'positive' : 'negative'}">
+                                        ${t.growth > 0 ? '↑' : '↓'} ${Math.abs(t.growth)}%
+                                    </span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+       
+            function generateImmediateActions(analysis) {
+                return `
+                    <ul class="action-list">
+                        <li>
+                            <strong>Inventory Optimization</strong>
+                            <p>Adjust stock levels for ${getTopProducts(analysis.products).split(',')[0]}</p>
+                        </li>
+                        <li>
+                            <strong>Price Optimization</strong>
+                            <p>Review pricing strategy for underperforming products</p>
+                        </li>
+                        <li>
+                            <strong>Marketing Focus</strong>
+                            <p>Increase promotion for upcoming peak season: ${getUpcomingPeakMonth(analysis.trends)}</p>
+                        </li>
+                    </ul>
+                `;
+            }
+
+            function getProductRecommendation(product) {
+                if (product.growth > 20) {
+                    return "Increase inventory and marketing focus";
+                } else if (product.growth > 0) {
+                    return "Maintain current strategy";
+                } else {
+                    return "Review pricing and marketing strategy";
+                }
+            }
+
+            function getUpcomingPeakMonth() {
+                const months = ["January", "February", "March", "April", "May", "June", 
+                               "July", "August", "September", "October", "November", "December"];
+                const currentMonth = new Date().getMonth();
+                return months[(currentMonth + 3) % 12]; // Returns 3 months ahead
+            }
+
+            function calculateGrowthPattern(trends) {
+                const growthValues = trends.map(t => t.growth);
+                const avgGrowth = growthValues.reduce((a, b) => a + b, 0) / growthValues.length;
+                return avgGrowth > 0 ? "Positive Growth Trend" : "Needs Growth Optimization";
+            }
+
+            // Fix the generateDetailedPerformanceMetrics function
+            function generateDetailedPerformanceMetrics(analysis) {
+                return `
+                    <div class="detailed-metrics">
+                        <div class="metric-row">
+                            <h4>Revenue Metrics</h4>
+                            <ul>
+                                <li>Total Revenue: ₹${analysis.revenue.total.toLocaleString('en-IN')}</li>
+                                <li>Average Monthly Revenue: ₹${analysis.revenue.monthly.average.toLocaleString('en-IN')}</li>
+                                <li>Growth Rate: ${analysis.growth.percentage}%</li>
+                                <li>Profit Margin: ${analysis.profitability.margin}%</li>
+                            </ul>
+                        </div>
+                        <div class="metric-row">
+                            <h4>Product Performance</h4>
+                            <ul>
+                                <li>Top Product: ${getTopProducts(analysis.products).split(',')[0]}</li>
+                                <li>Product Diversity: ${calculateProductDiversity(analysis.products)}</li>
+                                <li>Average Product Revenue: ₹${(analysis.revenue.total / analysis.products.length).toLocaleString('en-IN')}</li>
+                            </ul>
+                        </div>
+                        <div class="metric-row">
+                            <h4>Efficiency Indicators</h4>
+                            <ul>
+                                <li>Revenue per Product: ₹${(analysis.revenue.total / analysis.products.length).toLocaleString('en-IN')}</li>
+                                <li>Monthly Performance Variance: ${calculateVariance(analysis.revenue.monthly)}%</li>
+                                <li>Operational Efficiency: ${(analysis.profitability.margin / calculateVariance(analysis.revenue.monthly)).toFixed(2)}</li>
+                            </ul>
+                        </div>
+                    </div>
+                `;
+                }

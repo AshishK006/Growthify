@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Website Setup</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif; text-align: center;
+            margin: 0; padding: 0; display: flex;
+            flex-direction: column; justify-content: center; align-items: center;
+            height: 100vh; background: #f0f0f0;
+        }
+        .container {
+            max-width: 500px; padding: 20px; background: #fff;
+            border-radius: 10px; box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+        .step { display: none; }
+        .active { display: block; }
+        button {
+            padding: 12px 20px; margin: 10px; cursor: pointer;
+            font-size: 16px; background: #007bff; color: white;
+            border: none; border-radius: 5px;
+        }
+        button:hover { background: #0056b3; }
+        input, select {
+            display: block; margin: 10px auto; padding: 10px;
+            width: 90%; font-size: 14px;
+        }
+        .nav-buttons { display: flex; justify-content: space-between; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Let's Set Up Your Website</h2>
+        
+        <div class="step active" id="step1">
+            <h3>What features does your website need?</h3>
+            <button onclick="setFeature('Online Store')">Sell with an Online Store</button>
+            <button onclick="setFeature('Appointments')">Book Appointments</button>
+            <button onclick="setFeature('Custom')">Something Else</button>
+        </div>
+        
+        <div class="step" id="step2">
+            <h3>What kind of website do you want?</h3>
+            <select id="category">
+                <option value="">Select a category</option>
+                <option value="beauty">Beauty & Salon</option>
+                <option value="ecommerce">E-commerce Store</option>
+                <option value="technology">Technology</option>
+                <option value="fitness">Fitness & Wellness</option>
+            </select>
+            <div class="nav-buttons">
+                <button onclick="prevStep()">Back</button>
+                <button onclick="nextStep()">Continue</button>
+            </div>
+        </div>
+        
+        <div class="step" id="step3">
+            <h3>What should we call your business?</h3>
+            <input type="text" placeholder="Enter business name..." id="businessName">
+            <div class="nav-buttons">
+                <button onclick="prevStep()">Back</button>
+                <button onclick="nextStep()">Continue</button>
+            </div>
+        </div>
+        
+        <div class="step" id="step4">
+            <h3>Basic Information</h3>
+            <input type="text" placeholder="Name" id="name"><br>
+            <input type="email" placeholder="Email" id="email"><br>
+            <input type="tel" placeholder="Phone Number" id="phone"><br>
+            <div class="nav-buttons">
+                <button onclick="prevStep()">Back</button>
+                <button onclick="nextStep()">Continue</button>
+            </div>
+        </div>
+        
+        <div class="step" id="step5">
+            <h3>All set! Generate your website.</h3>
+            <button onclick="generateWebsite()">Generate</button>
+        </div>
+    </div>
+
+    <script>
+        let currentStep = 0;
+        const steps = document.querySelectorAll(".step");
+        let websiteData = {};
+
+        function setFeature(feature) {
+            websiteData.feature = feature;
+            nextStep();
+        }
+
+        function nextStep() {
+            if (currentStep === 1 && !document.getElementById("category").value) return alert("Please select a category");
+            if (currentStep === 2 && !document.getElementById("businessName").value) return alert("Please enter a business name");
+            if (currentStep === 3) {
+                if (!document.getElementById("name").value || !document.getElementById("email").value || !document.getElementById("phone").value) {
+                    return alert("Please fill in all details");
+                }
+            }
+            steps[currentStep].classList.remove("active");
+            currentStep++;
+            if (currentStep < steps.length) {
+                steps[currentStep].classList.add("active");
+            }
+        }
+
+        function prevStep() {
+            steps[currentStep].classList.remove("active");
+            currentStep--;
+            if (currentStep >= 0) {
+                steps[currentStep].classList.add("active");
+            }
+        }
+
+        function generateWebsite() {
+            websiteData.category = document.getElementById("category").value;
+            websiteData.businessName = document.getElementById("businessName").value;
+            localStorage.setItem("websiteData", JSON.stringify(websiteData));
+            window.location.href = "generated.html";
+        }
+    </script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

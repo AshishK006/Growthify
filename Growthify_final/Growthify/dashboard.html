@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head> 
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> Dashboard</title>
+    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+    <!-- Remove this line -->
+    <!-- <script src="ai_explanation.js"></script> -->
+    <style>
+        body {
+            background-color: #edf5ff;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            color: white;
+            overflow: hidden;
+        }     
+        .navbar {
+            background: #343053;
+            color: white;
+            padding: 0 30px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            box-shadow: 0 2px 10px rgba(70, 68, 79, 0.3);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+        }
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 60px;
+            width: 250px;
+            height: calc(100vh - 60px);
+            background: #343053;
+        
+            padding-top: 20px;
+            box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
+        }
+        .menu-item {
+            color: #eaeff6;
+            padding: 15px 30px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            font-size: 16px;
+            border-left: 4px solid transparent;
+        }
+        .menu-item:hover {
+            background: #2c2c2c;
+            border-left: 4px solid #4a69bb;
+        }
+        .content {
+            margin-left: 250px;
+            margin-top: 60px;
+            padding: 30px;
+            height: calc(100vh - 120px);
+            overflow-y: auto;
+        }
+        .graphs-container {
+            width: 100%;
+            margin: 20px 0;
+        }
+        
+        #graphs-page {
+            width: 100%;
+            height: 100%;
+        }
+
+        #bar-chart, #pie-chart {
+            background: #2c2c2c;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+            margin-bottom: 30px;
+            height: 600px;
+            width: 100%;
+        }
+        #welcome-message {
+            text-align: center;
+            padding: 40px;
+            background: #3c385b;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+        .page {
+            display: none;
+            width: 100%;
+            height: 100%;
+        }
+        .page.active {
+            display: block;
+        }
+        .graphs-page {
+            background: #070707;
+            padding: 20px;
+        }
+        .back-button {
+            margin-bottom: 20px;
+            background: #4a69bb;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <h1>Sales Dashboard</h1>
+    </div>
+
+    <div class="sidebar">
+        <div class="menu-item" id="sales-menu">Sales</div>
+        <div class="menu-item" id="finance-menu">Finance</div>
+        <div class="menu-item" id="marketing-menu">Marketing</div>
+    </div>
+
+    <div class="content">
+        <!-- Main Page -->
+        <div id="main-page" class="page active">
+            <div id="welcome-message">
+                <h1>Welcome to Your Dashboard</h1>
+                <p>Select an option from the sidebar to view pre-loaded data.</p>
+            </div>
+        </div>
+
+        <!-- Graphs Page -->
+        <div id="graphs-page" class="page graphs-page">
+            <button class="back-button" onclick="showMainPage()">← Back to Dashboard</button>
+            <div class="graphs-container" id="graphs-container">
+                <div id="bar-chart"></div>
+                <div id="pie-chart"></div>
+            </div>
+            <div class="ai-analysis-container">
+                <button class="analyze-btn" onclick="generateAIAnalysis()">Generate AI Analysis</button>
+                <div class="loading" id="loading">Generating analysis...</div>
+                <div class="ai-result" id="ai-result"></div>
+                <div id="ai-explanation"></div>
+            </div>
+        </div>
+    </div>
+        
+    <script>
+        // Sample data sets for each category
+        const salesData = [
+            {"Product": "Product A", "Sales": 850000, "Month": "Jan"},
+            {"Product": "Product B", "Sales": 650000, "Month": "Jan"},
+            {"Product": "Product C", "Sales": 450000, "Month": "Jan"},
+            {"Product": "Product A", "Sales": 900000, "Month": "Feb"},
+            {"Product": "Product B", "Sales": 700000, "Month": "Feb"},
+            {"Product": "Product C", "Sales": 500000, "Month": "Feb"}
+        ];
+
+        const financeData = [
+            {"Month": "Jan", "Revenue": 1500000, "Total Expenses": 900000},
+            {"Month": "Feb", "Revenue": 1650000, "Total Expenses": 950000},
+            {"Month": "Mar", "Revenue": 1800000, "Total Expenses": 1050000},
+            {"Month": "Apr", "Revenue": 1700000, "Total Expenses": 980000},
+            {"Month": "May", "Revenue": 1900000, "Total Expenses": 1100000},
+            {"Month": "Jun", "Revenue": 2000000, "Total Expenses": 1150000}
+        ];
+
+        const marketingData = [
+            {"Month": "Jan", "InstagramFollowers": 15000, "EngagementRate": 3.5, "WebsiteTraffic": 45000},
+            {"Month": "Feb", "InstagramFollowers": 16500, "EngagementRate": 3.7, "WebsiteTraffic": 48000},
+            {"Month": "Mar", "InstagramFollowers": 18000, "EngagementRate": 4.2, "WebsiteTraffic": 52000},
+            {"Month": "Apr", "InstagramFollowers": 19500, "EngagementRate": 4.0, "WebsiteTraffic": 55000},
+            {"Month": "May", "InstagramFollowers": 21000, "EngagementRate": 4.5, "WebsiteTraffic": 62000},
+            {"Month": "Jun", "InstagramFollowers": 23000, "EngagementRate": 4.8, "WebsiteTraffic": 68000}
+        ];
+
+        function showMainPage() {
+            document.getElementById('main-page').classList.add('active');
+            document.getElementById('graphs-page').classList.remove('active');
+        }
+
+        function showGraphsPage() {
+            document.getElementById('main-page').classList.remove('active');
+            document.getElementById('graphs-page').classList.add('active');
+        }
+
+        // Event listeners for menu items
+        document.getElementById('sales-menu').addEventListener('click', function() {
+            window.location.href = 'sales.html';
+        });
+
+        document.getElementById('finance-menu').addEventListener('click', function() {
+            window.location.href = 'finance.html';
+        });
+
+        document.getElementById('marketing-menu').addEventListener('click', function() {
+            window.location.href = 'marketing.html';
+        });
+    </script>
+
+        document.getElementById('finance-menu').addEventListener('click', function() {
+            document.getElementById('welcome-message').style.display = 'none';
+            showGraphsPage();
+            generateFinanceGraphs();
+        });
+
+        document.getElementById('marketing-menu').addEventListener('click', function() {
+            document.getElementById('welcome-message').style.display = 'none';
+            showGraphsPage();
+            generateMarketingGraphs();
+        });
+
+        function generateSalesGraphs() {
+            // Clear previous graphs
+            document.getElementById('bar-chart').innerHTML = '';
+            document.getElementById('pie-chart').innerHTML = '';
+            
+            // Aggregate sales data by product
+            let productSales = {};
+            let monthlyRevenue = {};
+            
+            salesData.forEach(row => {
+                // Product sales
+                let product = row["Product"];
+                let sales = parseFloat(row["Sales"]);
+                if (product && !isNaN(sales)) {
+                    productSales[product] = (productSales[product] || 0) + sales;
+                }
+                
+                // Monthly revenue
+                let month = row["Month"];
+                if (month && !isNaN(sales)) {
+                    monthlyRevenue[month] = (monthlyRevenue[month] || 0) + sales;
+                }
+            });
+        
+            // Product sales bar chart
+            let barTrace = {
+                x: Object.keys(productSales),
+                y: Object.values(productSales),
+                type: 'bar',
+                marker: {
+                    color: ['#4DD0E1', '#FFD54F', '#FF8A65', '#CE93D8', '#81C784'],
+                },
+                text: Object.values(productSales).map(val => (val/1000000).toFixed(1) + 'M'),
+                textposition: 'outside',
+                name: 'Product'
+            };
+
+            let barLayout = {
+                title: {
+                    text: 'Product Sales Distribution',
+                    font: { size: 24, color: 'white' }
+                },
+                plot_bgcolor: '#2c2c2c',
+                paper_bgcolor: '#2c2c2c',
+                height: 600,
+                xaxis: {
+                    title: { text: 'Product', font: { color: 'white' } },
+                    tickfont: { color: 'white' },
+                    gridcolor: '#404040'
+                },
+                yaxis: {
+                    title: { text: 'Sales', font: { color: 'white' } },
+                    tickformat: '.1fM',
+                    tickfont: { color: 'white' },
+                    gridcolor: '#404040'
+                }
+            };
+
+            // Monthly revenue pie chart
+            let pieTrace = {
+                labels: Object.keys(monthlyRevenue),
+                values: Object.values(monthlyRevenue),
+                type: 'pie',
+                textinfo: 'label+percent',
+                marker: {
+                    colors: ['#4a69bb', '#5f7dff', '#3a57a0', '#6c8cff', '#2c3e50']
+                }
+            };
+
+            let pieLayout = {
+                title: {
+                    text: 'Monthly Revenue Distribution',
+                    font: { size: 24, color: 'white' }
+                },
+                height: 600,
+                paper_bgcolor: '#2c2c2c',
+                showlegend: true,
+                legend: {
+                    font: { color: 'white' },
+                    bgcolor: 'rgba(0,0,0,0)'
+                }
+            };
+
+            let config = {
+                responsive: true,
+                displayModeBar: true,
+                displaylogo: false
+            };
+
+            Plotly.newPlot('bar-chart', [barTrace], barLayout, config);
+            Plotly.newPlot('pie-chart', [pieTrace], pieLayout, config);
+            
+            // Add this analysis code
+            const insights = {
+                type: 'sales',
+                data: {
+                    products: productSales,
+                    monthly: monthlyRevenue,
+                    total: Object.values(productSales).reduce((a, b) => a + b, 0),
+                    topProduct: Object.entries(productSales).sort((a,b) => b[1]-a[1])[0][0]
+                }
+            };
+            generateAIExplanation(JSON.stringify(insights));
+        }
+
+        // Add this function after your existing functions
+        function generateFinanceGraphs() {
+            // Clear previous graphs
+            document.getElementById('bar-chart').innerHTML = '';
+            document.getElementById('pie-chart').innerHTML = '';
+
+            // Calculate profit for each month
+            const profitData = financeData.map(d => ({
+                Month: d.Month,
+                Profit: d.Revenue - d["Total Expenses"]
+            }));
+
+            // Revenue vs Expenses Bar Chart
+            const barTrace1 = {
+                x: financeData.map(d => d.Month),
+                y: financeData.map(d => d.Revenue),
+                name: 'Revenue',
+                type: 'bar',
+                marker: { color: '#4DD0E1' }
+            };
+
+            const barTrace2 = {
+                x: financeData.map(d => d.Month),
+                y: financeData.map(d => d["Total Expenses"]),
+                name: 'Expenses',
+                type: 'bar',
+                marker: { color: '#FF8A65' }
+            };
+
+            const barLayout = {
+                title: {
+                    text: 'Monthly Revenue vs Expenses',
+                    font: { size: 24, color: 'white' }
+                },
+                plot_bgcolor: '#2c2c2c',
+                paper_bgcolor: '#2c2c2c',
+                height: 600,
+                barmode: 'group',
+                xaxis: {
+                    title: { text: 'Month', font: { color: 'white' } },
+                    tickfont: { color: 'white' },
+                    gridcolor: '#404040'
+                },
+                yaxis: {
+                    title: { text: 'Amount', font: { color: 'white' } },
+                    tickformat: '.2s',
+                    tickfont: { color: 'white' },
+                    gridcolor: '#404040'
+                },
+                showlegend: true,
+                legend: {
+                    font: { color: 'white' },
+                    bgcolor: 'rgba(0,0,0,0)'
+                }
+            };
+
+            // Profit Line Chart
+            const lineTrace = {
+                x: profitData.map(d => d.Month),
+                y: profitData.map(d => d.Profit),
+                type: 'scatter',
+                mode: 'lines+markers',
+                name: 'Monthly Profit',
+                line: {
+                    color: '#81C784',
+                    width: 3
+                },
+                marker: {
+                    size: 8,
+                    color: '#81C784'
+                }
+            };
+
+            const lineLayout = {
+                title: {
+                    text: 'Monthly Profit Trend',
+                    font: { size: 24, color: 'white' }
+                },
+                plot_bgcolor: '#2c2c2c',
+                paper_bgcolor: '#2c2c2c',
+                height: 600,
+                xaxis: {
+                    title: { text: 'Month', font: { color: 'white' } },
+                    tickfont: { color: 'white' },
+                    gridcolor: '#404040'
+                },
+                yaxis: {
+                    title: { text: 'Profit', font: { color: 'white' } },
+                    tickformat: '.2s',
+                    tickfont: { color: 'white' },
+                    gridcolor: '#404040'
+                }
+            };
+
+            const config = {
+                responsive: true,
+                displayModeBar: true,
+                displaylogo: false
+            };
+
+            Plotly.newPlot('bar-chart', [barTrace1, barTrace2], barLayout, config);
+            Plotly.newPlot('pie-chart', [lineTrace], lineLayout, config);
+        }
+
+        function generateMarketingGraphs() {
+            // Clear previous graphs
+            document.getElementById('bar-chart').innerHTML = '';
+            document.getElementById('pie-chart').innerHTML = '';
+            
+            // Engagement trend chart
+            const engagementTrace = {
+                x: marketingData.map(d => d.Month),
+                y: marketingData.map(d => d.EngagementRate),
+                type: 'scatter',
+                mode: 'lines+markers',
+                name: 'Engagement Rate',
+                line: { color: '#4DD0E1', width: 3 },
+                marker: { size: 8, color: '#4DD0E1' }
+            };
+
+            const engagementLayout = {
+                title: { 
+                    text: 'Monthly Engagement Rate Trends',
+                    font: { size: 24, color: 'white' }
+                },
+                plot_bgcolor: '#2c2c2c',
+                paper_bgcolor: '#2c2c2c',
+                height: 600,
+                xaxis: {
+                    title: { text: 'Month', font: { color: 'white' } },
+                    tickfont: { color: 'white' },
+                    gridcolor: '#404040'
+                },
+                yaxis: {
+                    title: { text: 'Engagement Rate (%)', font: { color: 'white' } },
+                    tickfont: { color: 'white' },
+                    gridcolor: '#404040'
+                }
+            };
+
+            // Followers vs traffic scatter plot
+            const trafficTrace = {
+                x: marketingData.map(d => d.EngagementRate),
+                y: marketingData.map(d => d.WebsiteTraffic),
+                mode: 'markers',
+                type: 'scatter',
+                marker: {
+                    size: marketingData.map(d => Math.sqrt(d.InstagramFollowers/500)),
+                    color: marketingData.map(d => d.EngagementRate),
+                    colorscale: 'Viridis',
+                    showscale: true
+                },
+                text: marketingData.map(d => 
+                    `Month: ${d.Month}<br>` +
+                    `Followers: ${d.InstagramFollowers.toLocaleString()}<br>` +
+                    `Traffic: ${d.WebsiteTraffic.toLocaleString()}<br>` +
+                    `Engagement: ${d.EngagementRate.toFixed(2)}%`
+                ),
+                hoverinfo: 'text'
+            };
+
+            const trafficLayout = {
+                title: { 
+                    text: 'Engagement Rate vs Website Traffic',
+                    font: { size: 24, color: 'white' }
+                },
+                plot_bgcolor: '#2c2c2c',
+                paper_bgcolor: '#2c2c2c',
+                height: 600,
+                xaxis: {
+                    title: { text: 'Engagement Rate (%)', font: { color: 'white' } },
+                    tickfont: { color: 'white' },
+                    gridcolor: '#404040'
+                },
+                yaxis: {
+                    title: { text: 'Website Traffic', font: { color: 'white' } },
+                    tickfont: { color: 'white' },
+                    gridcolor: '#404040'
+                }
+            };
+
+            const config = {
+                responsive: true,
+                displayModeBar: true,
+                displaylogo: false
+            };
+
+            Plotly.newPlot('bar-chart', [engagementTrace], engagementLayout, config);
+            Plotly.newPlot('pie-chart', [trafficTrace], trafficLayout, config);
+        }
+    </script>
+</body>
+</html>
+
+// Add this before the closing </script> tag
+function generateAIAnalysis() {
+    const loading = document.getElementById('loading');
+    const aiResult = document.getElementById('ai-result');
+    
+    loading.style.display = 'block';
+    aiResult.innerHTML = '';
+
+    let currentData;
+    let analysisType;
+
+    // Determine which data to analyze based on current view
+    if (document.title.includes('Sales')) {
+        currentData = salesData;
+        analysisType = 'sales';
+    } else if (document.title.includes('Finance')) {
+        currentData = financeData;
+        analysisType = 'finance';
+    } else if (document.title.includes('Marketing')) {
+        currentData = marketingData;
+        analysisType = 'marketing';
+    }
+
+    const insights = {
+        type: analysisType,
+        data: currentData
+    };
+
+    generateAIExplanation(JSON.stringify(insights));
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

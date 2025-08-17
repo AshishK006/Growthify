@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home</title>
+    <link rel="stylesheet" href="style2.css">
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500&family=Roboto&display=swap" rel="stylesheet">
+    
+    <style>
+        .nav-links {
+            list-style: none;
+            display: flex;
+            gap: 20px;
+            position: relative;
+        }
+         
+        .nav-links li {
+            position: relative;
+        }
+        
+        .dropdown {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            background: white;
+            box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
+            padding: 10px 0;
+            min-width: 150px;
+            border-radius: 5px;
+        }
+        
+        .dropdown li {
+            display: block;
+            padding: 10px;
+            white-space: nowrap;
+        }
+        
+        .dropdown li a {
+            text-decoration: none;
+            color: black;
+            display: block;
+        }
+        
+        .nav-links li:hover .dropdown {
+            display: block;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+        }
+
+        .user-menu {
+            position: relative;
+            display: inline-block;
+            cursor: pointer;
+        }
+        .user-dropdown {
+            display: none;
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background: white;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            padding: 10px;
+            min-width: 150px;
+            border-radius: 5px;
+        }
+        .user-menu:hover .user-dropdown {
+            display: block;
+        }
+        .user-dropdown a {
+            text-decoration: none;
+            color: black;
+            display: block;
+            padding: 8px;
+        }
+        .user-dropdown a:hover {
+            background: #f1f1f1;
+        }
+        .signup {
+        display: inline-block;
+        padding: 10px 20px;
+        background-color: #0056b3;
+        color: white;
+        text-decoration: none;
+        border-radius: 5px;
+        transition: background-color 0.3s ease-in-out;
+        font-weight: bold;
+    }
+
+    .signup:hover {
+        background-color: #000000;
+    }
+    </style>
+
+</head>
+
+<body>
+
+    <header class="main-header">
+        <div class="container">
+            <div class="logo">
+                <img src="./images/Mlogo.png" alt="Logo">
+            </div>
+            <nav class="nav">
+                <ul class="nav-links">
+                    <li><a href="#">Home</a></li>
+                    <li><a href="#">About Us</a></li>
+                    <li>
+                        <a href="#">Features</a>
+                        <ul class="dropdown">
+                            <li><a href="sales2.html">Sales</a></li>
+                            <li><a href="marketing2.html">Marketing</a></li>
+                            <li><a href="finance2.html">Finance</a></li>
+                            <li><a href="web.html">Website Builder</a></li>
+                        </ul>
+                    </li>
+                    <li><a href="#">Feedback</a></li>
+                </ul>
+            </nav>
+            
+            <!-- User Section -->
+            <div id="user-section">
+                <a href="login.html" class="signup">Sign Up</a>
+            </div>
+
+            <div class="menu-toggle">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </header>
+
+    <section class="hero">
+        <div class="hero-content">
+            <h1>From Data to Decisions, <br>Fuel Your Success with Insights.</h1>
+            <br>
+        </div>
+        <br>
+        <div>
+            <a href="form.html" class="cta-button">Get Started For Free</a>
+        </div>
+    </section>
+
+    <section class="features">
+        <div class="main-container">
+            <h1>Features</h1>
+            <div class="box-container">
+                <div class="box">
+                    <img src="https://img.icons8.com/fluency/96/000000/combo-chart.png" alt="Sales Icon">
+                    <a href="sales2.html">Sales</a>
+                </div>
+                <div class="box">
+                    <img src="https://img.icons8.com/color/96/000000/megaphone.png" alt="Marketing Icon">
+                    <a href="marketing2.html">Marketing</a>
+                </div>
+                <div class="box">
+                    <img src="https://img.icons8.com/fluency/96/000000/accounting.png" alt="Finance Icon">
+                    <a href="finance2.html">Finance</a>
+                </div>
+                <div class="box">
+                    <img src="https://img.icons8.com/fluency/96/000000/web-design.png" alt="Website Builder Icon">
+                    <a href="web.html">Web Builder</a>
+                </div>
+            </div>
+
+            <div class="image">
+                <h1> Optimize your productivity</h1>
+                <br>
+                <img src="images/img9.webp">
+                <br>
+                <h1> With enhanced understanding</h1>
+                <img src="images/img11.avif">
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-left">
+                <div class="footer-logo">
+                    <h1>Growthify</h1>
+                </div>
+            </div>
+            <div class="footer-right">
+                <div class="footer-contact">
+                    <h3>Contact Us</h3>
+                </div>
+                <div class="footer-social">
+                    <h3>Follow Us</h3>
+                </div>
+            </div>
+            <div class="footer-copyright">
+                &copy; 2024 Growthify. All Rights Reserved.
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Toggle menu on click
+        const menuToggle = document.querySelector('.menu-toggle');
+        const navLinks = document.querySelector('.nav-links');
+
+        menuToggle.addEventListener('click', () => {
+            navLinks.classList.toggle('active');
+            document.querySelector('.login-signup').classList.toggle('active');
+        });
+
+        document.addEventListener("DOMContentLoaded", function () {
+            let user = JSON.parse(localStorage.getItem('loggedInUser'));
+
+            if (user && user.name) {
+                document.getElementById('user-section').innerHTML = `
+                    <div class="user-menu">
+                        <span>${user.name} ▼</span>
+                        <div class="user-dropdown">
+                            <a href="#" onclick="logout()">Logout</a>
+                        </div>
+                    </div>
+                `;
+            }
+        });
+
+        function logout() {
+            localStorage.removeItem('loggedInUser');
+            window.location.href = "login.html";
+        }
+    </script>
+
+</body>
+</html>

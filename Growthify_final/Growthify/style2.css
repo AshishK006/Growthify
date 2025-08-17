@@ -1,0 +1,346 @@
+/* General Reset */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+/* Main container */
+.container {
+    width: 90%;
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between; /* Space between logo, nav, and buttons */
+}
+
+/* Header Styling */
+.main-header {
+    background-color: #f8f9fa;
+    padding: 10px 0;
+    position: fixed;
+    width: 100%;
+    top: 0;
+    left: 0;
+    z-index: 1000;
+    border-bottom: 1px solid #e7f0fb;
+}
+
+/* Logo Styling */
+.logo img {
+    height: 70px;
+}
+
+/* Navigation Bar Links */
+.nav {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+}
+
+
+.nav-links {
+    list-style: none;
+    display: inline-flex; /* Horizontal alignment */
+    gap: 25px; /* Space between links */
+}
+
+.nav-links li {
+    position: relative; /* For hover effect if needed */
+}
+
+.nav-links li a {
+    text-decoration: none;
+    color: #333;
+    font-weight: bold;
+    padding: 10px 15px;
+    transition: color 0.3s;
+}
+
+.nav-links li a:hover {
+    color: #053b76;
+}
+
+/* Login & Signup Button Styling */
+.login-signup {
+    display: flex;
+    gap: 15px;
+}
+
+.login-signup .login {
+    text-decoration: none;
+    font-weight: bold;
+    color: #333;
+    padding: 10px 15px;
+}
+
+.login-signup .signup {
+    text-decoration: none;
+    font-weight: bold;
+    background-color: #094788;
+    color: white;
+    padding: 10px 20px;
+    border-radius: 5px;
+    transition: background-color 0.3s;
+}
+
+.login-signup .signup:hover {
+    background-color: #0a427f;
+}
+
+.login-signup.active {
+    display: flex !important;
+    flex-direction: column;
+}
+
+
+/* Mobile Menu Button (Hamburger) */
+.menu-toggle {
+    display: none;
+    flex-direction: column;
+    cursor: pointer;
+}
+
+.menu-toggle span {
+    height: 3px;
+    width: 25px;
+    background-color: #333;
+    margin: 4px 0;
+}
+
+/* Responsive Navigation for Mobile */
+@media (max-width: 768px) {
+    .nav-links {
+        display: none;
+        flex-direction: column; /* Stack links vertically */
+        background-color: #f8f9fa;
+        position: absolute;
+        top: 70px; /* Position below the header */
+        right: 0;
+        width: 100%;
+        text-align: right;
+        padding: 20px;
+        border-bottom: 1px solid #ddd;
+    }
+
+    .nav-links.active {
+        display: flex; /* Show links when active */
+    }
+
+    .menu-toggle {
+        display: flex; /* Show hamburger icon on smaller screens */
+    }
+
+    .login-signup {
+        display: none; /* Hide on smaller screens */
+    }
+}
+
+/* Hero Section */
+.hero {
+    background: linear-gradient(to right, #c6dffa, #d2e8ff);
+    color: rgb(45, 50, 103);
+    text-align: center;
+    padding: 150px 20px; /* Top and bottom padding for visual space */
+}
+
+.hero-content {
+    max-width: 800px; /* Limit the width for readability */
+    margin: 0 auto; /* Center align the content */
+}
+
+.hero-content h1 {
+    font-size: 3rem; /* Size of the main heading */
+    margin-bottom: 20px; /* Space below the heading */
+    font-family: 'Dancing Script', cursive; /* Handwritten-style font */
+}
+
+.hero-content p {
+    font-size: 1.25rem; /* Size of the paragraph text */
+    margin-bottom: 30px; /* Space below the paragraph */
+    line-height: 1.5; /* Spacing between lines for readability */
+    font-family: 'Dancing Script', cursive; /* Handwritten-style font */
+}
+
+.cta-button {
+    background-color: white; /* Button background */
+    color: #124172; /* Text color for the button */
+    padding: 15px 30px; /* Padding for the button */
+    border-radius: 5px; /* Rounded corners */
+    font-weight: bold; /* Bold text */
+    text-decoration: none; /* Remove underline */
+    transition: background-color 0.3s, color 0.3s; /* Transition effects */
+}
+
+.cta-button:hover {
+    background-color: #0e427a; /* Change background on hover */
+    color: white; /* Change text color on hover */
+}
+
+
+
+/* Features Section */
+.features {
+    padding: 45px 0; /* Top and bottom padding */
+}
+
+.main-container {
+    text-align: center;
+    width: 100%;
+    max-width: 1300px;
+    background-color: #fafbfc;
+}
+
+h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 30px;
+    font-weight: bold;
+    color: #003366;
+    margin-bottom: 20px; /* Added a gap between the title and boxes */
+}
+
+.box-container {
+    display: flex;
+    justify-content: space-evenly;
+    gap: 20px; /* Slightly smaller gap between boxes for cuteness */
+}
+
+.box {
+    width: 120px;
+    height: 120px;
+    border-radius: 20px;
+    background-color: rgb(246, 249, 254);
+    box-shadow: 0px 4px 10px rgba(39, 25, 109, 0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.box:hover {
+    transform: translateY(-5px);
+    box-shadow: 0px 8px 15px rgba(0, 0, 0, 0.2);
+}
+
+.box img {
+    width: 60px;
+    height: 60px;
+}
+
+.box-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 16px;
+    font-weight: 600;
+    color: #333;
+    margin-top: 8px;
+    text-align: center;
+}
+
+.image {
+        background: linear-gradient(to right, #fafafb, #ffffff);
+        color: rgb(45, 50, 103);
+        text-align: center;
+        padding: 150px 200px;
+        align-items: center;
+        justify-content: center;
+}
+
+
+.image img {
+    width: 890px;
+    height: 420px;
+    display: flex;
+}
+
+
+
+/* Footer Styling */
+.footer {
+    background-color: #f8f9fa;
+    padding: 30px 0;
+}
+
+.footer-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.footer-logo {
+    text-align: center;
+    font-size: 24px;
+    font-weight: bold;
+}
+
+.footer-links, .footer-contact, .footer-social {
+    flex-basis: 25%;
+}
+
+.footer-links h3, .footer-contact h3, .footer-social h3 {
+    font-size: 18px;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+.footer-links ul, .footer-contact ul, .footer-social ul {
+    list-style: none;
+    padding: 0;
+}
+
+.footer-links ul li, .footer-contact ul li, .footer-social ul li {
+    margin-bottom: 5px;
+}
+
+.footer-links ul li a, .footer-contact ul li a, .footer-social ul li a {
+    text-decoration: none;
+    color: #666;
+}
+
+.footer-social ul li a {
+    font-size: 20px;
+    margin-right: 10px;
+}
+
+.footer-copyright {
+    text-align: center;
+    margin-top: 20px;
+}
+
+
+
+/* styling */
+.footer {
+    background-color: #cde1f9;
+}
+
+.footer-links, .footer-contact, .footer-social {
+    flex-basis: 20%;
+}
+
+.footer-links ul li a, .footer-contact ul li a, .footer-social ul li a {
+    color: #666;
+}
+
+.footer-social ul li a {
+    font-size: 18px;
+}
+
+.footer-copyright {
+    font-size: 14px;
+    color: #999;
+}
+
+@media (max-width: 768px) {
+    .footer-content {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .footer-links, .footer-contact, .footer-social {
+        flex-basis: 100%;
+        margin-bottom: 20px;
+    }
+}
